@@ -10,7 +10,10 @@
 #         result = run_pipeline(text)
 #         st.success("Processing Complete!")
 #         st.write(result)
+import pandas as pd
 import streamlit as st
+
+from csv_text import extract_text_from_csv
 from pipeline import run_pipeline
 
 st.title(" Upload Text or File")
@@ -33,14 +36,14 @@ if uploaded_file is not None:
             st.success("TXT loaded!")
 
         elif uploaded_file.name.endswith(".csv"):
-            import pandas as pd
             df = pd.read_csv(uploaded_file)
 
             st.success("CSV loaded!")
             st.dataframe(df.head())
 
-            # 🔥 SIMPLE: TAKE ALL TEXT
-            text_data = " ".join(df.astype(str).fillna("").values.flatten())
+            text_data = extract_text_from_csv(df)
+            if not text_data:
+                st.warning("No text-like CSV columns found.")
 
     except Exception as e:
         st.error(f"File error: {e}")

@@ -18,11 +18,14 @@
 #     file_name="processed_data.csv",
 #     mime="text/csv"
 # )
-import streamlit as st
-from module.storage import fetch_all
-import pandas as pd
+import os
 import smtplib
 from email.message import EmailMessage
+
+import pandas as pd
+import streamlit as st
+
+from module.storage import fetch_all
 
 st.title(" Send Processed Results")
 
@@ -40,19 +43,21 @@ else:
     st.dataframe(df.head())
 
     receiver_email = st.text_input("Enter receiver email")
+    sender_email = os.environ.get("SMTP_SENDER_EMAIL", "")
+    app_password = os.environ.get("SMTP_APP_PASSWORD", "")
 
     if st.button(" Send Email"):
 
         if not receiver_email:
             st.warning("Please enter receiver email!")
+        elif not sender_email or not app_password:
+            st.warning(
+                "Set SMTP_SENDER_EMAIL and SMTP_APP_PASSWORD before sending email."
+            )
         else:
             try:
                 # Convert to CSV
                 csv_data = df.to_csv(index=False)
-
-                # 🔐 YOUR EMAIL CONFIG
-                sender_email = "239y1a0553@Ksrmce.ac.in"
-                app_password = "your_app_password"
 
                 msg = EmailMessage()
                 msg["Subject"] = "Processed Text Report"
